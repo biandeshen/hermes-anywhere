@@ -99,15 +99,22 @@ public partial class MainWindow : Window
     private async Task RefreshAsync()
     {
         StatusPill.Text = LocalizationService.Text("StatusInspecting");
+        InstallationSummaryText.Text = LocalizationService.Text("CheckingInstallation");
+        InstallationSummaryText.Foreground = Brush("#C2C2CA");
+        SetActivity("ActivityChecking", "RefreshHint", "#C2C2CA");
         var status = await _installationService.InspectAsync(InstallRootBox.Text);
         InstallPathText.Text = status.Root;
         DesktopVersionText.Text = status.DesktopVersion;
         AgentVersionText.Text = status.AgentVersion;
         PythonVersionText.Text = status.PythonVersion;
         StatusPill.Text = LocalizationService.Text(status.IsInstalled ? "StatusReady" : "StatusNotInstalled");
+        InstallationSummaryText.Text = LocalizationService.Text(status.IsInstalled ? "InstallationReady" : "InstallationIncomplete");
+        InstallationSummaryText.Foreground = Brush(status.IsInstalled ? "#35D0A0" : "#FFCB6B");
         LaunchButton.IsEnabled = status.IsInstalled;
         DriveWarning.Visibility = status.UsesSystemDrive && PortableOnlyCheck.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         FooterText.Text = LocalizationService.Text(status.IsInstalled ? "InstalledFooter" : "NotInstalledFooter");
+        ActivityTitleText.Text = LocalizationService.Text(status.IsInstalled ? "ActivityInstalled" : "ActivityNotInstalled");
+        ActivityTitleText.Foreground = Brush(status.IsInstalled ? "#35D0A0" : "#FFCB6B");
     }
 
     private void SaveConfig()
@@ -136,13 +143,21 @@ public partial class MainWindow : Window
         catch (Exception ex) { ShowError(ex); }
     }
 
-    private async void Save_Click(object sender, RoutedEventArgs e) { try { SaveConfig(); await RefreshAsync(); } catch (Exception ex) { ShowError(ex); } }
+    private async void Save_Click(object sender, RoutedEventArgs e) { try { SaveConfig(); await RefreshAsync(); SetActivity("ActivitySaved", "ActivitySavedDetail", "#35D0A0"); } catch (Exception ex) { ShowError(ex); } }
     private async void Refresh_Click(object sender, RoutedEventArgs e) { try { await RefreshAsync(); } catch (Exception ex) { ShowError(ex); } }
-    private void Launch_Click(object sender, RoutedEventArgs e) => Run(() => _installationService.Launch(InstallRootBox.Text));
-    private void Repair_Click(object sender, RoutedEventArgs e) => Run(() => _installationService.Repair(InstallRootBox.Text));
-    private void Update_Click(object sender, RoutedEventArgs e) => Run(() => _installationService.Update(InstallRootBox.Text));
-    private void OpenInstall_Click(object sender, RoutedEventArgs e) => Run(() => _installationService.OpenFolder(InstallRootBox.Text));
-    private void OpenData_Click(object sender, RoutedEventArgs e) => Run(() => _installationService.OpenFolder(DataRootBox.Text));
+    private void Launch_Click(object sender, RoutedEventArgs e) => Run(() => { _installationService.Launch(InstallRootBox.Text); SetActivity("ActivityLaunched", "ActivityLaunchedDetail", "#35D0A0"); });
+    private void Repair_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Confirm("ConfirmRepair")) return;
+        Run(() => { _installationService.Repair(InstallRootBox.Text); SetActivity("ActivityExternal", "ActivityRepairDetail", "#FFCB6B"); });
+    }
+    private void Update_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Confirm("ConfirmUpdate")) return;
+        Run(() => { _installationService.Update(InstallRootBox.Text); SetActivity("ActivityExternal", "ActivityUpdateDetail", "#FFCB6B"); });
+    }
+    private void OpenInstall_Click(object sender, RoutedEventArgs e) => Run(() => { _installationService.OpenFolder(InstallRootBox.Text); SetActivity("ActivityFolderOpened", "ActivityFolderDetail", "#C2C2CA"); });
+    private void OpenData_Click(object sender, RoutedEventArgs e) => Run(() => { _installationService.OpenFolder(DataRootBox.Text); SetActivity("ActivityFolderOpened", "ActivityFolderDetail", "#C2C2CA"); });
 
     private async void Install_Click(object sender, RoutedEventArgs e)
     {
@@ -204,16 +219,16 @@ public partial class MainWindow : Window
         try
         {
             SaveConfig();
-            StatusPill.Text = "Diagnosing...";
+            StatusPill.Text = LocalizationService.Text("StatusDiagnosing");
             var report = await _diagnosticsService.RunAsync(_config);
+            var presentation = DiagnosticPresentationService.Build(report, _config.Language);
             var reportPath = Path.Combine(_config.CacheRoot, "diagnostics", $"portability-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
             Directory.CreateDirectory(Path.GetDirectoryName(reportPath)!);
-            await File.WriteAllTextAsync(reportPath, report.ToString());
-            Clipboard.SetText(report.ToString());
-            StatusPill.Text = report.IsHealthy ? "Ready" : "Needs attention";
-            MessageBox.Show($"{report}\n\nThe report was copied to the clipboard and saved to:\n{reportPath}",
-                "Portability diagnostics", MessageBoxButton.OK,
-                report.IsHealthy ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            await File.WriteAllTextAsync(reportPath, presentation.ReportText);
+            StatusPill.Text = LocalizationService.Text(report.IsHealthy ? "StatusReady" : "StatusAttention");
+            SetActivity("ActivityDiagnosticComplete", report.IsHealthy ? "ActivityDiagnosticReady" : "ActivityDiagnosticFailed",
+                report.IsHealthy ? "#35D0A0" : "#FF7B72");
+            new DiagnosticResultWindow(presentation, reportPath) { Owner = this }.ShowDialog();
         }
         catch (Exception ex) { ShowError(ex); }
     }
@@ -233,6 +248,20 @@ public partial class MainWindow : Window
         try { action(); }
         catch (Exception ex) { ShowError(ex); }
     }
+
+    private static System.Windows.Media.Brush Brush(string color) =>
+        (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(color)!;
+
+    private void SetActivity(string titleKey, string detailKey, string color)
+    {
+        ActivityTitleText.Text = LocalizationService.Text(titleKey);
+        ActivityTitleText.Foreground = Brush(color);
+        FooterText.Text = LocalizationService.Text(detailKey);
+    }
+
+    private static bool Confirm(string messageKey) => MessageBox.Show(
+        LocalizationService.Text(messageKey), LocalizationService.Text("ConfirmActionTitle"),
+        MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
     private static void ShowError(Exception ex) => MessageBox.Show(ex.Message, "Hermes Anywhere", MessageBoxButton.OK, MessageBoxImage.Error);
 }

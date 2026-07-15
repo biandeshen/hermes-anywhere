@@ -1,5 +1,7 @@
 # Hermes Anywhere
 
+[中文快速使用指南](QUICKSTART.zh-CN.md)
+
 Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 
 > **Unofficial compatibility project.** Hermes Anywhere is independently
@@ -14,6 +16,8 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 - Install, data, and download-cache locations are independently configurable.
 - System-drive use is visible and can be rejected by policy.
 - The first-run guide and manager UI support Chinese and English.
+- Plain-language status summaries and per-action consequence descriptions help
+  non-technical users understand what each operation will change.
 
 ## Current capabilities
 
@@ -35,6 +39,8 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
   itself, and accepts only one hard-pinned manager SHA-256.
 - Guide first-time users to manage an existing bundle or create a new portable
   layout, while storing the choice and language beside the executable.
+- Present localized, structured portability diagnostics with actionable advice,
+  and detect Electron launch-pipe configurations that can cause EPIPE failures.
 
 The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
 archives whose contents are relative to their declared `targetPath`. A production

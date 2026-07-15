@@ -7,22 +7,25 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Resources/Strings.en-US.xaml" />
       </ResourceDictionary.MergedDictionaries>
-    <SolidColorBrush x:Key="PageBrush" Color="#0B1020" />
-    <SolidColorBrush x:Key="CardBrush" Color="#121A2C" />
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#26324A" />
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#68E0CF" />
-    <SolidColorBrush x:Key="TextBrush" Color="#EDF3FF" />
-    <SolidColorBrush x:Key="MutedBrush" Color="#93A4C3" />
+    <SolidColorBrush x:Key="PageBrush" Color="#0D0D0F" />
+    <SolidColorBrush x:Key="CardBrush" Color="#1A1A1E" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#3A3A42" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#35D0A0" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F5F5F7" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#C2C2CA" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFCB6B" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF7B72" />
     <Style TargetType="Window">
       <Setter Property="Background" Value="{StaticResource PageBrush}" />
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-      <Setter Property="FontFamily" Value="Segoe UI" />
+      <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
     </Style>
     <Style TargetType="Button">
       <Setter Property="Foreground" Value="#07111A" />
       <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Padding" Value="18,10" />
+      <Setter Property="MinHeight" Value="42" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Margin" Value="0,0,10,0" />
@@ -38,14 +41,15 @@
     </Style>
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-      <Setter Property="Background" Value="#25324A" />
+      <Setter Property="Background" Value="#303036" />
     </Style>
     <Style TargetType="TextBox">
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-      <Setter Property="Background" Value="#0A1120" />
+      <Setter Property="Background" Value="#111114" />
       <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
       <Setter Property="Padding" Value="10,8" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="MinHeight" Value="40" />
     </Style>
     </ResourceDictionary>
   </Application.Resources>

@@ -65,7 +65,7 @@ try
     var diagnosticData = Path.Combine(install, "workspace");
     var diagnosticCache = Path.Combine(install, "downloads");
     Directory.CreateDirectory(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "Scripts"));
-    File.WriteAllText(Path.Combine(install, "hermes.bat"), "@echo off\r\nset ROOT=%~dp0\r\ncall hermes-anywhere.paths.cmd");
+    File.WriteAllText(Path.Combine(install, "hermes.bat"), "@echo off\r\nset ROOT=%~dp0\r\ncall hermes-anywhere.paths.cmd\r\npowershell -Command Start-Process");
     File.WriteAllText(Path.Combine(install, "Repair-Portable-Venv.ps1"), "# fixture");
     File.WriteAllText(Path.Combine(install, "hermes-anywhere.paths.cmd"), "set HERMES_ANYWHERE_DATA_ROOT=%ROOT%\\workspace");
     File.WriteAllText(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "Scripts", "python.exe"), "fixture");
@@ -88,6 +88,11 @@ try
         RequirePortablePaths = false
     });
     Assert(!diagnosticReport.IsHealthy, "launcher without relative-root integration fails diagnostics");
+    var chinesePresentation = DiagnosticPresentationService.Build(diagnosticReport, "zh-CN");
+    Assert(chinesePresentation.Summary == "需要处理", "Chinese diagnostics show a direct action-required conclusion");
+    Assert(chinesePresentation.ReportText.Contains("建议："), "Chinese diagnostics include actionable suggestions");
+    Assert(!chinesePresentation.ReportText.Contains("Action required", StringComparison.OrdinalIgnoreCase), "Chinese report does not leak an English conclusion");
+    Assert(chinesePresentation.Rows.All(row => !string.IsNullOrWhiteSpace(row.Title)), "diagnostic result provides a readable title for every check");
 
     var setupRoot = Path.Combine(root, "first-run");
     Directory.CreateDirectory(Path.Combine(setupRoot, "Hermes"));

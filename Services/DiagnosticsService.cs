@@ -9,38 +9,40 @@ public sealed partial class DiagnosticsService
     {
         var report = new DiagnosticReport();
         var installRoot = Path.GetFullPath(config.InstallRoot);
-        CheckDrive(report, "Installation storage", installRoot, config.RequirePortablePaths);
-        CheckDrive(report, "Personal data storage", config.DataRoot, config.RequirePortablePaths);
-        CheckDrive(report, "Download cache storage", config.CacheRoot, config.RequirePortablePaths);
-        CheckFile(report, "Portable launcher", Path.Combine(installRoot, "hermes.bat"));
-        CheckFile(report, "Path repair tool", Path.Combine(installRoot, "Repair-Portable-Venv.ps1"));
-        CheckFile(report, "Portable path configuration", Path.Combine(installRoot, "hermes-anywhere.paths.cmd"));
+        CheckDrive(report, "InstallStorage", installRoot, config.RequirePortablePaths);
+        CheckDrive(report, "DataStorage", config.DataRoot, config.RequirePortablePaths);
+        CheckDrive(report, "CacheStorage", config.CacheRoot, config.RequirePortablePaths);
+        CheckFile(report, "PortableLauncher", Path.Combine(installRoot, "hermes.bat"));
+        CheckFile(report, "RepairTool", Path.Combine(installRoot, "Repair-Portable-Venv.ps1"));
+        CheckFile(report, "PathConfig", Path.Combine(installRoot, "hermes-anywhere.paths.cmd"));
 
         var launcher = Path.Combine(installRoot, "hermes.bat");
         if (File.Exists(launcher))
         {
             var content = await File.ReadAllTextAsync(launcher, cancellationToken);
-            Add(report, "Relative-root launcher integration",
+            Add(report, "RelativeLauncher",
                 content.Contains("%~dp0", StringComparison.OrdinalIgnoreCase) && content.Contains("hermes-anywhere.paths.cmd", StringComparison.OrdinalIgnoreCase),
-                "Launcher resolves its own location and loads Hermes Anywhere paths.",
-                "Launcher does not contain the expected relative-root integration.");
+                "", "");
+            Add(report, "ElectronLaunchSafety",
+                !content.Contains("ELECTRON_ENABLE_LOGGING=1", StringComparison.OrdinalIgnoreCase) &&
+                content.Contains("Start-Process", StringComparison.OrdinalIgnoreCase), "", "");
         }
 
         var python = Path.Combine(config.DataRoot, "hermes-home", "hermes-agent", "venv", "Scripts", "python.exe");
-        CheckFile(report, "Bundled Agent Python", python);
+        CheckFile(report, "AgentPython", python);
         var pyvenv = Path.Combine(config.DataRoot, "hermes-home", "hermes-agent", "venv", "pyvenv.cfg");
         if (File.Exists(pyvenv))
         {
             var staleRoots = DrivePathRegex().Matches(await File.ReadAllTextAsync(pyvenv, cancellationToken))
                 .Select(match => match.Value).Where(path => !path.StartsWith(installRoot, StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             report.Checks.Add(staleRoots.Count == 0
-                ? new("Virtual environment paths", DiagnosticLevel.Pass, "No stale absolute bundle path detected in pyvenv.cfg.")
-                : new("Virtual environment paths", DiagnosticLevel.Warning, "Repair is recommended after moving drives: " + string.Join(", ", staleRoots.Select(Path.GetPathRoot))));
+                ? new("VenvPaths", DiagnosticLevel.Pass, "")
+                : new("VenvPaths", DiagnosticLevel.Warning, string.Join("|", staleRoots.Select(Path.GetPathRoot))));
         }
 
-        CheckWritable(report, "Installation directory writable", installRoot);
-        CheckWritable(report, "Data directory writable", config.DataRoot);
-        CheckWritable(report, "Cache directory writable", config.CacheRoot);
+        CheckWritable(report, "InstallWritable", installRoot);
+        CheckWritable(report, "DataWritable", config.DataRoot);
+        CheckWritable(report, "CacheWritable", config.CacheRoot);
         return report;
     }
 
@@ -52,7 +54,7 @@ public sealed partial class DiagnosticsService
             var root = Path.GetPathRoot(full)!;
             var drive = new DriveInfo(root);
             var systemRoot = Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
-            var detail = $"{full} | {drive.DriveType} | {drive.AvailableFreeSpace / 1024d / 1024d / 1024d:F1} GiB free";
+            var detail = string.Join('\u001f', full, drive.DriveType, $"{drive.AvailableFreeSpace / 1024d / 1024d / 1024d:F1}");
             var level = warnSystemDrive && string.Equals(root, systemRoot, StringComparison.OrdinalIgnoreCase) ? DiagnosticLevel.Warning : DiagnosticLevel.Pass;
             report.Checks.Add(new(name, level, detail));
         }
@@ -60,7 +62,7 @@ public sealed partial class DiagnosticsService
     }
 
     private static void CheckFile(DiagnosticReport report, string name, string path) =>
-        report.Checks.Add(File.Exists(path) ? new(name, DiagnosticLevel.Pass, path) : new(name, DiagnosticLevel.Fail, $"Missing: {path}"));
+        report.Checks.Add(File.Exists(path) ? new(name, DiagnosticLevel.Pass, path) : new(name, DiagnosticLevel.Fail, path));
 
     private static void CheckWritable(DiagnosticReport report, string name, string path)
     {
