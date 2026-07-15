@@ -30,3 +30,6 @@ Do not publish a ZIP made directly from an actively used Hermes installation.
 It may contain API keys, conversation data, logs, learned skills, browser state,
 or other personal material. Public component packages must be assembled from a
 clean upstream checkout and freshly provisioned runtimes.
+
+The manager-only GitHub Release must not contain Hermes names or artwork in its
+icon, upstream binaries, or files copied from an active personal installation.

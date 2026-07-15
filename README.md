@@ -2,6 +2,11 @@
 
 Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 
+> **Unofficial compatibility project.** Hermes Anywhere is independently
+> developed and is not affiliated with, endorsed by, or sponsored by Nous
+> Research. Hermes Agent and Hermes Desktop remain the work of their respective
+> authors. This manager-only repository does not redistribute Hermes binaries.
+
 - In an empty directory, it becomes an online component installer.
 - Beside an existing portable bundle, it detects and manages that installation.
 - Configuration stays beside the manager instead of `%APPDATA%` or `%LOCALAPPDATA%`.
@@ -73,3 +78,6 @@ Published output is self-contained and does not require .NET on the target PC.
 Pushing a `v*` tag runs the self-test, creates the self-contained Windows manager,
 calculates its SHA-256 hash, and attaches both files to a GitHub Release. See
 `SECURITY.md` before creating or uploading downloadable Hermes component packages.
+
+See `THIRD_PARTY_NOTICES.md` before redistributing any compatible third-party
+software. The Hermes Anywhere manager itself is available under the MIT License.
