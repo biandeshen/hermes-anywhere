@@ -5,4 +5,5 @@ publish/
 *.user
 *.suo
 config/manager.json
-
+publisher-private*.pem
+.test-output/

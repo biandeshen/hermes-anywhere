@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Net;
 using System.Security.Cryptography;
+using System.Text.Json;
 using HermesAnywhere.Models;
 using HermesAnywhere.Services;
 
@@ -33,6 +34,33 @@ try
     catch (InvalidDataException) { rejected = true; }
     Assert(rejected, "bad SHA-256 is rejected");
     Assert(File.ReadAllText(Path.Combine(install, "hermes.bat")) == "original", "failed verification leaves installation untouched");
+
+    using var signingKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+    var publicKeyPath = Path.Combine(root, "trusted.pem");
+    await File.WriteAllTextAsync(publicKeyPath, signingKey.ExportSubjectPublicKeyInfoPem());
+    var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    var payload = JsonSerializer.SerializeToUtf8Bytes(manifest, options);
+    var envelope = new SignedManifestEnvelope
+    {
+        KeyId = "self-test",
+        Payload = Convert.ToBase64String(payload),
+        Signature = Convert.ToBase64String(signingKey.SignData(payload, HashAlgorithmName.SHA256))
+    };
+    var signedJson = JsonSerializer.SerializeToUtf8Bytes(envelope, options);
+    var verified = await new ManifestService(new HttpClient(new StaticHandler(signedJson)))
+        .FetchAsync("https://packages.example/manifest.signed.json", publicKeyPath);
+    Assert(verified.ReleaseId == manifest.ReleaseId, "valid manifest signature is accepted");
+
+    envelope.Payload = Convert.ToBase64String(payload.Concat([(byte)0]).ToArray());
+    var tamperedJson = JsonSerializer.SerializeToUtf8Bytes(envelope, options);
+    var tamperedRejected = false;
+    try
+    {
+        await new ManifestService(new HttpClient(new StaticHandler(tamperedJson)))
+            .FetchAsync("https://packages.example/manifest.signed.json", publicKeyPath);
+    }
+    catch (InvalidDataException) { tamperedRejected = true; }
+    Assert(tamperedRejected, "tampered manifest payload is rejected");
 
     Console.WriteLine("Hermes Anywhere installer self-test passed.");
 }

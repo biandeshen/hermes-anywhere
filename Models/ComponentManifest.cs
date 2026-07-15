@@ -21,3 +21,12 @@ public sealed class ReleaseComponent
 }
 
 public sealed record InstallProgress(string Stage, string Detail, double Percent);
+
+public sealed class SignedManifestEnvelope
+{
+    public int SchemaVersion { get; set; } = 1;
+    public string Algorithm { get; set; } = "ECDSA-P256-SHA256";
+    public string KeyId { get; set; } = "";
+    public string Payload { get; set; } = "";
+    public string Signature { get; set; } = "";
+}

@@ -21,6 +21,9 @@ public sealed class ConfigService
             stored.InstallRoot = ResolvePortablePath(stored.InstallRoot);
             stored.DataRoot = ResolvePortablePath(stored.DataRoot);
             stored.CacheRoot = ResolvePortablePath(stored.CacheRoot);
+            stored.TrustedManifestKeyPath = string.IsNullOrWhiteSpace(stored.TrustedManifestKeyPath)
+                ? Path.Combine(AppContext.BaseDirectory, "config", "trusted-manifest-key.pem")
+                : ResolvePortablePath(stored.TrustedManifestKeyPath);
             return stored;
         }
 
@@ -29,7 +32,8 @@ public sealed class ConfigService
         {
             InstallRoot = root,
             DataRoot = Path.Combine(root, "workspace"),
-            CacheRoot = Path.Combine(root, "downloads")
+            CacheRoot = Path.Combine(root, "downloads"),
+            TrustedManifestKeyPath = Path.Combine(AppContext.BaseDirectory, "config", "trusted-manifest-key.pem")
         };
     }
 
@@ -44,6 +48,7 @@ public sealed class ConfigService
             DataRoot = ToPortablePath(config.DataRoot),
             CacheRoot = ToPortablePath(config.CacheRoot),
             ManifestUrl = config.ManifestUrl,
+            TrustedManifestKeyPath = ToPortablePath(config.TrustedManifestKeyPath),
             KeepDownloadedPackages = config.KeepDownloadedPackages,
             RequirePortablePaths = config.RequirePortablePaths,
             CheckUpdatesOnLaunch = config.CheckUpdatesOnLaunch

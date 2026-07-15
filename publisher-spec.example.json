@@ -1,0 +1,21 @@
+{
+  "releaseId": "2026.07.1",
+  "channel": "stable",
+  "baseUrl": "https://github.com/OWNER/REPOSITORY/releases/download/2026.07.1/",
+  "components": [
+    {
+      "id": "desktop",
+      "version": "0.17.0",
+      "sourcePath": "../staging/Hermes",
+      "targetPath": "Hermes",
+      "required": true
+    },
+    {
+      "id": "portable-runtime",
+      "version": "2026.07.1",
+      "sourcePath": "../staging/runtime",
+      "targetPath": "runtime",
+      "required": true
+    }
+  ]
+}

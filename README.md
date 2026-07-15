@@ -27,8 +27,23 @@ archives whose contents are relative to their declared `targetPath`. A productio
 publisher must generate the exact SHA-256 and byte size for every component.
 
 The next security milestone is cryptographic manifest signing. Package hashes
-protect integrity once the manifest is trusted; the manifest itself should be
-served from a controlled HTTPS endpoint until signature verification is added.
+protect component integrity, while ECDSA P-256 signatures protect the manifest.
+The publisher public key is embedded in the single executable so it cannot be
+silently replaced alongside a malicious manifest. An explicit external trusted
+key file remains available for private or test release channels.
+
+## Publisher
+
+Create a signing key once, then keep the private key offline and out of Git:
+
+```powershell
+dotnet run --project tools/HermesAnywhere.Publisher -- keygen publisher-private.pem Assets/trusted-manifest-key.pem
+dotnet run --project tools/HermesAnywhere.Publisher -- publish publisher-spec.json publisher-private.pem release
+```
+
+The `publish` command produces component metadata, ZIP packages,
+SHA-256 values, a signed envelope, and the matching public key. Never distribute
+or upload the private PEM file.
 
 ## Portable storage contract
 
@@ -54,3 +69,7 @@ dotnet publish -c Release -p:PortablePublish=true -o publish
 ```
 
 Published output is self-contained and does not require .NET on the target PC.
+
+Pushing a `v*` tag runs the self-test, creates the self-contained Windows manager,
+calculates its SHA-256 hash, and attaches both files to a GitHub Release. See
+`SECURITY.md` before creating or uploading downloadable Hermes component packages.

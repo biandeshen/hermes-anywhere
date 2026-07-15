@@ -95,7 +95,7 @@ public partial class MainWindow : Window
                 InstallProgressText.Text = $"{item.Stage}: {item.Detail}";
             });
             InstallProgressText.Text = "Fetching component manifest...";
-            var manifest = await _manifestService.FetchAsync(_config.ManifestUrl);
+            var manifest = await _manifestService.FetchAsync(_config.ManifestUrl, _config.TrustedManifestKeyPath);
             await _packageInstallerService.InstallAsync(manifest, _config.InstallRoot, _config.CacheRoot,
                 _config.KeepDownloadedPackages, progress);
             _configService.WriteBundlePathConfig(_config);

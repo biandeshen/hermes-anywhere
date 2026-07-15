@@ -19,6 +19,12 @@
 
   <ItemGroup>
     <Compile Remove="tests\**\*.cs" />
+    <Compile Remove="tools\**\*.cs" />
     <None Remove="tests\**\*" />
+    <None Remove="tools\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\trusted-manifest-key.pem" LogicalName="HermesAnywhere.TrustedManifestKey.pem" />
   </ItemGroup>
 </Project>

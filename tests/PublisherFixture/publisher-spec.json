@@ -1,0 +1,14 @@
+{
+  "releaseId": "self-test-release",
+  "channel": "test",
+  "baseUrl": "https://packages.example/releases/self-test/",
+  "components": [
+    {
+      "id": "fixture",
+      "version": "1.0.0",
+      "sourcePath": "component",
+      "targetPath": ".",
+      "required": true
+    }
+  ]
+}

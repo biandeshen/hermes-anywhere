@@ -1,0 +1,30 @@
+name: release-manager
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows-manager:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Verify
+        run: dotnet run --project tests/HermesAnywhere.SelfTest/HermesAnywhere.SelfTest.csproj -c Release
+      - name: Publish portable single file
+        run: dotnet publish HermesAnywhere.csproj -c Release -p:PortablePublish=true -o release
+      - name: Hash release
+        shell: pwsh
+        run: (Get-FileHash release/HermesAnywhere.exe -Algorithm SHA256).Hash | Set-Content release/HermesAnywhere.exe.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/HermesAnywhere.exe
+            release/HermesAnywhere.exe.sha256
