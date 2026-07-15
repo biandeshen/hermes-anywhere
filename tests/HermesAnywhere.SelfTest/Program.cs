@@ -62,6 +62,12 @@ try
     catch (InvalidDataException) { tamperedRejected = true; }
     Assert(tamperedRejected, "tampered manifest payload is rejected");
 
+    if (args.Length == 2 && args[0] == "--verify-official")
+    {
+        await OfficialBootstrapService.VerifyPinnedInstallerAsync(args[1]);
+        Console.WriteLine("PASS: pinned official installer hash and Authenticode signature");
+    }
+
     Console.WriteLine("Hermes Anywhere installer self-test passed.");
 }
 finally

@@ -12,12 +12,14 @@ public partial class MainWindow : Window
     private readonly InstallationService _installationService = new();
     private readonly ManifestService _manifestService;
     private readonly PackageInstallerService _packageInstallerService;
+    private readonly OfficialBootstrapService _officialBootstrapService;
     private ManagerConfig _config = new();
 
     public MainWindow()
     {
         _manifestService = new ManifestService(_httpClient);
         _packageInstallerService = new PackageInstallerService(_httpClient);
+        _officialBootstrapService = new OfficialBootstrapService(_httpClient);
         InitializeComponent();
         Loaded += async (_, _) => await InitializeAsync();
     }
@@ -104,6 +106,32 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) { ShowError(ex); }
         finally { InstallButton.IsEnabled = true; }
+    }
+
+    private async void OfficialInstall_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            SaveConfig();
+            var consent = MessageBox.Show(
+                "Hermes Anywhere will download the pinned installer from hermes-assets.nousresearch.com, verify its SHA-256 and Windows signature, then open the official Nous Research installer. Continue?",
+                "Official Hermes installer", MessageBoxButton.YesNo, MessageBoxImage.Information);
+            if (consent != MessageBoxResult.Yes) return;
+
+            OfficialInstallButton.IsEnabled = false;
+            InstallProgressBar.Visibility = Visibility.Visible;
+            InstallProgressText.Visibility = Visibility.Visible;
+            var progress = new Progress<InstallProgress>(item =>
+            {
+                InstallProgressBar.Value = item.Percent;
+                InstallProgressText.Text = $"{item.Stage}: {item.Detail}";
+            });
+            var installer = await _officialBootstrapService.DownloadAndVerifyAsync(_config.CacheRoot, progress);
+            _officialBootstrapService.Launch(installer, _config);
+            InstallProgressText.Text = "Official Nous Research installer opened.";
+        }
+        catch (Exception ex) { ShowError(ex); }
+        finally { OfficialInstallButton.IsEnabled = true; }
     }
 
     private void BrowseInstall_Click(object sender, RoutedEventArgs e) => BrowseInto(InstallRootBox);

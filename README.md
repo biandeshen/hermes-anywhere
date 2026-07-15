@@ -22,6 +22,8 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 - Configure install, user-data, and cache directories.
 - Warn when storage is placed on the Windows system drive.
 - Define the versioned online component manifest model.
+- Download the pinned official Nous Research installer and require both its
+  exact SHA-256 and valid Authenticode publisher signature before opening it.
 - Download required components from HTTPS manifests with progress reporting.
 - Verify declared sizes and SHA-256 hashes before changing the installation.
 - Extract into isolated staging directories and transactionally apply files with rollback.
@@ -81,3 +83,4 @@ calculates its SHA-256 hash, and attaches both files to a GitHub Release. See
 
 See `THIRD_PARTY_NOTICES.md` before redistributing any compatible third-party
 software. The Hermes Anywhere manager itself is available under the MIT License.
+Exact upstream pins and verification evidence are documented in `UPSTREAM.md`.
