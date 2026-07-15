@@ -1,0 +1,67 @@
+using System.IO.Compression;
+using System.Net;
+using System.Security.Cryptography;
+using HermesAnywhere.Models;
+using HermesAnywhere.Services;
+
+var root = Path.Combine(Path.GetTempPath(), "HermesAnywhereSelfTest", Guid.NewGuid().ToString("N"));
+var install = Path.Combine(root, "install");
+var cache = Path.Combine(root, "cache");
+Directory.CreateDirectory(root);
+
+try
+{
+    var package = CreateZip(("Hermes/Hermes.exe", "portable-binary"), ("hermes.bat", "@echo portable"));
+    var component = new ReleaseComponent
+    {
+        Id = "core",
+        Version = "1.0.0",
+        Url = "https://packages.example/core.zip",
+        Sha256 = Convert.ToHexString(SHA256.HashData(package)),
+        Size = package.Length,
+        TargetPath = "."
+    };
+    var manifest = new ReleaseManifest { ReleaseId = "self-test", Components = [component] };
+    var installer = new PackageInstallerService(new HttpClient(new StaticHandler(package)));
+    await installer.InstallAsync(manifest, install, cache, false);
+    Assert(File.ReadAllText(Path.Combine(install, "Hermes", "Hermes.exe")) == "portable-binary", "verified package installs");
+
+    File.WriteAllText(Path.Combine(install, "hermes.bat"), "original");
+    component.Sha256 = new string('0', 64);
+    var rejected = false;
+    try { await installer.InstallAsync(manifest, install, cache, false); }
+    catch (InvalidDataException) { rejected = true; }
+    Assert(rejected, "bad SHA-256 is rejected");
+    Assert(File.ReadAllText(Path.Combine(install, "hermes.bat")) == "original", "failed verification leaves installation untouched");
+
+    Console.WriteLine("Hermes Anywhere installer self-test passed.");
+}
+finally
+{
+    try { Directory.Delete(root, true); } catch { }
+}
+
+static byte[] CreateZip(params (string Path, string Content)[] files)
+{
+    using var output = new MemoryStream();
+    using (var archive = new ZipArchive(output, ZipArchiveMode.Create, true))
+        foreach (var file in files)
+        {
+            var entry = archive.CreateEntry(file.Path);
+            using var writer = new StreamWriter(entry.Open());
+            writer.Write(file.Content);
+        }
+    return output.ToArray();
+}
+
+static void Assert(bool condition, string name)
+{
+    if (!condition) throw new Exception($"Self-test failed: {name}");
+    Console.WriteLine($"PASS: {name}");
+}
+
+sealed class StaticHandler(byte[] content) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(content) });
+}

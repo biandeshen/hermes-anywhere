@@ -9,7 +9,7 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 - Install, data, and download-cache locations are independently configurable.
 - System-drive use is visible and can be rejected by policy.
 
-## Current MVP
+## Current capabilities
 
 - Detect an existing Hermes portable installation and its versions.
 - Launch Hermes.
@@ -17,9 +17,34 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 - Configure install, user-data, and cache directories.
 - Warn when storage is placed on the Windows system drive.
 - Define the versioned online component manifest model.
+- Download required components from HTTPS manifests with progress reporting.
+- Verify declared sizes and SHA-256 hashes before changing the installation.
+- Extract into isolated staging directories and transactionally apply files with rollback.
+- Generate `hermes-anywhere.paths.cmd` using bundle-relative paths for removable drives.
 
-The signed download, SHA-256 verification, resumable installation, and component
-selection UI are the next milestone.
+The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
+archives whose contents are relative to their declared `targetPath`. A production
+publisher must generate the exact SHA-256 and byte size for every component.
+
+The next security milestone is cryptographic manifest signing. Package hashes
+protect integrity once the manifest is trusted; the manifest itself should be
+served from a controlled HTTPS endpoint until signature verification is added.
+
+## Portable storage contract
+
+Hermes Anywhere writes `hermes-anywhere.paths.cmd` beside `hermes.bat`. The batch
+launcher reads it after determining `%ROOT%`. Paths on the same drive use `%ROOT%`
+and remain valid when a USB device receives a different drive letter. Cross-drive
+paths remain absolute and are therefore intentionally not fully portable.
+
+## Verification
+
+```powershell
+dotnet run --project tests/HermesAnywhere.SelfTest/HermesAnywhere.SelfTest.csproj -c Release
+```
+
+The self-test performs a real ZIP install and confirms that invalid hashes are
+rejected without modifying an existing installation.
 
 ## Build
 

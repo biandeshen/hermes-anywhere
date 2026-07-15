@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "channel": "stable",
+  "releaseId": "2026.07.1",
+  "components": [
+    {
+      "id": "portable-core",
+      "version": "1.0.0",
+      "url": "https://downloads.example.com/hermes/portable-core-1.0.0.zip",
+      "sha256": "REPLACE_WITH_64_CHARACTER_SHA256",
+      "size": 0,
+      "required": true,
+      "archiveType": "zip",
+      "targetPath": "."
+    }
+  ]
+}

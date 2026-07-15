@@ -7,12 +7,17 @@ namespace HermesAnywhere;
 
 public partial class MainWindow : Window
 {
+    private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromMinutes(30) };
     private readonly ConfigService _configService = new();
     private readonly InstallationService _installationService = new();
+    private readonly ManifestService _manifestService;
+    private readonly PackageInstallerService _packageInstallerService;
     private ManagerConfig _config = new();
 
     public MainWindow()
     {
+        _manifestService = new ManifestService(_httpClient);
+        _packageInstallerService = new PackageInstallerService(_httpClient);
         InitializeComponent();
         Loaded += async (_, _) => await InitializeAsync();
     }
@@ -35,6 +40,7 @@ public partial class MainWindow : Window
         CacheRootBox.Text = _config.CacheRoot;
         PortableOnlyCheck.IsChecked = _config.RequirePortablePaths;
         KeepDownloadsCheck.IsChecked = _config.KeepDownloadedPackages;
+        ManifestUrlBox.Text = _config.ManifestUrl;
     }
 
     private async Task RefreshAsync()
@@ -58,7 +64,9 @@ public partial class MainWindow : Window
         _config.CacheRoot = Path.GetFullPath(CacheRootBox.Text);
         _config.RequirePortablePaths = PortableOnlyCheck.IsChecked == true;
         _config.KeepDownloadedPackages = KeepDownloadsCheck.IsChecked == true;
+        _config.ManifestUrl = ManifestUrlBox.Text.Trim();
         _configService.Save(_config);
+        _configService.WriteBundlePathConfig(_config);
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e) { try { SaveConfig(); await RefreshAsync(); } catch (Exception ex) { ShowError(ex); } }
@@ -69,9 +77,33 @@ public partial class MainWindow : Window
     private void OpenInstall_Click(object sender, RoutedEventArgs e) => Run(() => _installationService.OpenFolder(InstallRootBox.Text));
     private void OpenData_Click(object sender, RoutedEventArgs e) => Run(() => _installationService.OpenFolder(DataRootBox.Text));
 
-    private void Install_Click(object sender, RoutedEventArgs e)
+    private async void Install_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("The manifest client and storage policy are ready. Signed component download and SHA-256 installation are the next implementation milestone.", "Hermes Anywhere", MessageBoxButton.OK, MessageBoxImage.Information);
+        try
+        {
+            SaveConfig();
+            if (!Uri.TryCreate(_config.ManifestUrl, UriKind.Absolute, out var manifestUri) ||
+                (manifestUri.Scheme != Uri.UriSchemeHttps && !manifestUri.IsLoopback))
+                throw new InvalidDataException("Manifest URL must use HTTPS (localhost is allowed for testing).");
+
+            InstallButton.IsEnabled = false;
+            InstallProgressBar.Visibility = Visibility.Visible;
+            InstallProgressText.Visibility = Visibility.Visible;
+            var progress = new Progress<InstallProgress>(item =>
+            {
+                InstallProgressBar.Value = item.Percent;
+                InstallProgressText.Text = $"{item.Stage}: {item.Detail}";
+            });
+            InstallProgressText.Text = "Fetching component manifest...";
+            var manifest = await _manifestService.FetchAsync(_config.ManifestUrl);
+            await _packageInstallerService.InstallAsync(manifest, _config.InstallRoot, _config.CacheRoot,
+                _config.KeepDownloadedPackages, progress);
+            _configService.WriteBundlePathConfig(_config);
+            await RefreshAsync();
+            MessageBox.Show("Hermes components were verified and installed successfully.", "Hermes Anywhere", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex) { ShowError(ex); }
+        finally { InstallButton.IsEnabled = true; }
     }
 
     private void BrowseInstall_Click(object sender, RoutedEventArgs e) => BrowseInto(InstallRootBox);
@@ -92,4 +124,3 @@ public partial class MainWindow : Window
 
     private static void ShowError(Exception ex) => MessageBox.Show(ex.Message, "Hermes Anywhere", MessageBoxButton.OK, MessageBoxImage.Error);
 }
-

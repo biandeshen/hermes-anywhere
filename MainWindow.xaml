@@ -74,7 +74,11 @@
           <Button Content="Repair portable environment" Click="Repair_Click" Margin="0,0,0,10" />
           <Button Content="Transactional Agent update" Click="Update_Click" Margin="0,0,0,10" />
           <Button Content="Open installation folder" Style="{StaticResource SecondaryButton}" Click="OpenInstall_Click" Margin="0,0,0,10" />
-          <Button Content="Online install (manifest)" Style="{StaticResource SecondaryButton}" Click="Install_Click" Margin="0" />
+          <TextBlock Text="COMPONENT MANIFEST URL" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,5" />
+          <TextBox x:Name="ManifestUrlBox" Margin="0,0,0,10" ToolTip="HTTPS JSON manifest containing verified component packages" />
+          <Button x:Name="InstallButton" Content="Download and install" Style="{StaticResource SecondaryButton}" Click="Install_Click" Margin="0" />
+          <ProgressBar x:Name="InstallProgressBar" Minimum="0" Maximum="100" Height="8" Margin="0,14,0,0" Visibility="Collapsed" />
+          <TextBlock x:Name="InstallProgressText" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,7,0,0" Visibility="Collapsed" />
           <Border x:Name="DriveWarning" Background="#4A2C1C" CornerRadius="8" Padding="12" Margin="0,20,0,0" Visibility="Collapsed">
             <TextBlock Text="This location is on the Windows system drive. Choose another drive to keep C: clean."
                        Foreground="#FFC78A" TextWrapping="Wrap" />
@@ -87,4 +91,3 @@
                Foreground="{StaticResource MutedBrush}" Margin="0,18,0,0" />
   </Grid>
 </Window>
-
