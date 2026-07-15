@@ -20,11 +20,26 @@ jobs:
         run: dotnet run --project tests/HermesAnywhere.SelfTest/HermesAnywhere.SelfTest.csproj -c Release
       - name: Publish portable single file
         run: dotnet publish HermesAnywhere.csproj -c Release -p:PortablePublish=true -o release
+      - name: Build native bootstrap
+        shell: pwsh
+        run: |
+          $url = 'https://ziglang.org/download/0.16.0/zig-x86_64-windows-0.16.0.zip'
+          $expected = '68659eb5f1e4eb1437a722f1dd889c5a322c9954607f5edcf337bc3684a75a7e'
+          Invoke-WebRequest -Uri $url -OutFile zig.zip
+          $actual = (Get-FileHash zig.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Zig SHA-256 mismatch: $actual" }
+          Expand-Archive zig.zip -DestinationPath .toolchain
+          $zig = Get-ChildItem .toolchain -Recurse -Filter zig.exe | Select-Object -First 1 -ExpandProperty FullName
+          ./bootstrap/build.ps1 -Zig $zig -Output release/HermesAnywhereBootstrap.exe
       - name: Hash release
         shell: pwsh
-        run: (Get-FileHash release/HermesAnywhere.exe -Algorithm SHA256).Hash | Set-Content release/HermesAnywhere.exe.sha256
+        run: |
+          (Get-FileHash release/HermesAnywhere.exe -Algorithm SHA256).Hash | Set-Content release/HermesAnywhere.exe.sha256
+          (Get-FileHash release/HermesAnywhereBootstrap.exe -Algorithm SHA256).Hash | Set-Content release/HermesAnywhereBootstrap.exe.sha256
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             release/HermesAnywhere.exe
             release/HermesAnywhere.exe.sha256
+            release/HermesAnywhereBootstrap.exe
+            release/HermesAnywhereBootstrap.exe.sha256

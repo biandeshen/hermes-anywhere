@@ -30,6 +30,8 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 - Generate `hermes-anywhere.paths.cmd` using bundle-relative paths for removable drives.
 - Run a privacy-safe portability diagnostic covering drive placement, free space,
   write access, required launch files, relative-root integration, and stale venv paths.
+- Offer a 60 KiB native bootstrap that requires no .NET runtime, writes beside
+  itself, and accepts only one hard-pinned manager SHA-256.
 
 The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
 archives whose contents are relative to their declared `targetPath`. A production
@@ -80,7 +82,8 @@ dotnet publish -c Release -p:PortablePublish=true -o publish
 Published output is self-contained and does not require .NET on the target PC.
 
 Pushing a `v*` tag runs the self-test, creates the self-contained Windows manager,
-calculates its SHA-256 hash, and attaches both files to a GitHub Release. See
+builds the native bootstrap with a hash-pinned portable Zig toolchain, calculates
+both SHA-256 hashes, and attaches all files to a GitHub Release. See
 `SECURITY.md` before creating or uploading downloadable Hermes component packages.
 
 See `THIRD_PARTY_NOTICES.md` before redistributing any compatible third-party

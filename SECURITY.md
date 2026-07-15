@@ -33,3 +33,14 @@ clean upstream checkout and freshly provisioned runtimes.
 
 The manager-only GitHub Release must not contain Hermes names or artwork in its
 icon, upstream binaries, or files copied from an active personal installation.
+
+## Native bootstrap
+
+The bootstrap has no dynamic "latest" trust decision. Its source hard-codes the
+manager URL and SHA-256. It downloads to a `.download` file beside itself,
+verifies the complete file, then performs a write-through atomic replacement.
+An existing manager with a different hash is never launched or overwritten.
+
+The v0.4.0 bootstrap pins the private v0.3.0 manager Release. Anonymous downloads
+will remain unavailable until the repository or a dedicated asset host is made
+public. Changing repository visibility requires a separate deliberate decision.

@@ -19,3 +19,9 @@ license notices required by all bundled third-party dependencies.
 "Hermes", "Hermes Agent", Nous Research names, logos, and artwork belong to
 their respective owners. Their mention identifies compatibility only and does
 not imply sponsorship, endorsement, or affiliation.
+
+## Zig compiler
+
+The native bootstrap is built with Zig 0.16.0 from https://ziglang.org/. The
+compiler toolchain is used only during builds and is not included in release
+assets. Its official archive hash is pinned by the release workflow.
