@@ -30,7 +30,11 @@ jobs:
           if ($actual -ne $expected) { throw "Zig SHA-256 mismatch: $actual" }
           Expand-Archive zig.zip -DestinationPath .toolchain
           $zig = Get-ChildItem .toolchain -Recurse -Filter zig.exe | Select-Object -First 1 -ExpandProperty FullName
-          ./bootstrap/build.ps1 -Zig $zig -Output release/HermesAnywhereBootstrap.exe
+          $managerHash = (Get-FileHash release/HermesAnywhere.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $managerUrl = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/HermesAnywhere.exe"
+          ./bootstrap/build.ps1 -Zig $zig -Output release/HermesAnywhereBootstrap.exe -ManagerUrl $managerUrl -ManagerSha256 $managerHash
+          & release/HermesAnywhereBootstrap.exe --verify-only release/HermesAnywhere.exe
+          if ($LASTEXITCODE -ne 0) { throw "Bootstrap trust-pin verification failed with exit code $LASTEXITCODE." }
       - name: Hash release
         shell: pwsh
         run: |

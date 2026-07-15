@@ -89,6 +89,17 @@ try
     });
     Assert(!diagnosticReport.IsHealthy, "launcher without relative-root integration fails diagnostics");
 
+    var setupRoot = Path.Combine(root, "first-run");
+    Directory.CreateDirectory(Path.Combine(setupRoot, "Hermes"));
+    File.WriteAllText(Path.Combine(setupRoot, "hermes.bat"), "@echo off");
+    Assert(FirstRunSetupService.IsExistingBundle(setupRoot), "first run recognizes an existing portable bundle");
+    Assert(!FirstRunSetupService.IsExistingBundle(Path.Combine(root, "missing")), "first run rejects an incomplete bundle");
+    var firstRunConfig = new ManagerConfig();
+    FirstRunSetupService.Configure(firstRunConfig, setupRoot);
+    Assert(firstRunConfig.FirstRunCompleted, "first run completion is recorded");
+    Assert(firstRunConfig.DataRoot == Path.Combine(setupRoot, "workspace"), "first run keeps data inside the portable bundle");
+    Assert(firstRunConfig.CacheRoot == Path.Combine(setupRoot, "downloads"), "first run keeps downloads inside the portable bundle");
+
     if (args.Length == 2 && args[0] == "--verify-official")
     {
         await OfficialBootstrapService.VerifyPinnedInstallerAsync(args[1]);

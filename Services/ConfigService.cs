@@ -51,7 +51,9 @@ public sealed class ConfigService
             TrustedManifestKeyPath = ToPortablePath(config.TrustedManifestKeyPath),
             KeepDownloadedPackages = config.KeepDownloadedPackages,
             RequirePortablePaths = config.RequirePortablePaths,
-            CheckUpdatesOnLaunch = config.CheckUpdatesOnLaunch
+            CheckUpdatesOnLaunch = config.CheckUpdatesOnLaunch,
+            Language = config.Language,
+            FirstRunCompleted = config.FirstRunCompleted
         };
         File.WriteAllText(temp, JsonSerializer.Serialize(stored, JsonOptions));
         File.Move(temp, _configPath, true);

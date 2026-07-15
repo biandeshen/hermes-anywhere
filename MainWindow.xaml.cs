@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Reflection;
 using HermesAnywhere.Models;
 using HermesAnywhere.Services;
 using Microsoft.Win32;
@@ -15,6 +16,7 @@ public partial class MainWindow : Window
     private readonly OfficialBootstrapService _officialBootstrapService;
     private readonly DiagnosticsService _diagnosticsService = new();
     private ManagerConfig _config = new();
+    private bool _languageReady;
 
     public MainWindow()
     {
@@ -30,10 +32,51 @@ public partial class MainWindow : Window
         try
         {
             _config = _configService.Load();
+            LocalizationService.Apply(_config.Language);
             PopulateConfig();
+            SelectLanguage();
+            _languageReady = true;
+            SetManagerVersion();
+            await RunFirstSetupAsync();
             await RefreshAsync();
         }
         catch (Exception ex) { ShowError(ex); }
+    }
+
+    private void SetManagerVersion()
+    {
+        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "unknown";
+        ManagerVersionText.Text = $"v{version} · {LocalizationService.Text("ManagerChannel")}";
+    }
+
+    private async Task RunFirstSetupAsync()
+    {
+        if (_config.FirstRunCompleted) return;
+
+        var welcome = new FirstRunWindow { Owner = this };
+        welcome.ShowDialog();
+        if (welcome.Choice == FirstRunChoice.Later) return;
+
+        var dialog = new OpenFolderDialog
+        {
+            Title = LocalizationService.Text(welcome.Choice == FirstRunChoice.Existing
+                ? "SelectExistingFolder"
+                : "SelectNewFolder"),
+            InitialDirectory = Directory.Exists(_config.InstallRoot) ? _config.InstallRoot : null
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        if (welcome.Choice == FirstRunChoice.Existing && !FirstRunSetupService.IsExistingBundle(dialog.FolderName))
+        {
+            MessageBox.Show(LocalizationService.Text("InvalidBundle"), "Hermes Anywhere",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        FirstRunSetupService.Configure(_config, dialog.FolderName);
+        _configService.Save(_config);
+        PopulateConfig();
+        await Task.CompletedTask;
     }
 
     private void PopulateConfig()
@@ -46,18 +89,25 @@ public partial class MainWindow : Window
         ManifestUrlBox.Text = _config.ManifestUrl;
     }
 
+    private void SelectLanguage()
+    {
+        var selected = LocalizationService.Normalize(_config.Language);
+        LanguageBox.SelectedItem = LanguageBox.Items.OfType<System.Windows.Controls.ComboBoxItem>()
+            .First(item => string.Equals(item.Tag as string, selected, StringComparison.OrdinalIgnoreCase));
+    }
+
     private async Task RefreshAsync()
     {
-        StatusPill.Text = "Inspecting…";
+        StatusPill.Text = LocalizationService.Text("StatusInspecting");
         var status = await _installationService.InspectAsync(InstallRootBox.Text);
         InstallPathText.Text = status.Root;
         DesktopVersionText.Text = status.DesktopVersion;
         AgentVersionText.Text = status.AgentVersion;
         PythonVersionText.Text = status.PythonVersion;
-        StatusPill.Text = status.IsInstalled ? "Ready" : "Not installed";
+        StatusPill.Text = LocalizationService.Text(status.IsInstalled ? "StatusReady" : "StatusNotInstalled");
         LaunchButton.IsEnabled = status.IsInstalled;
         DriveWarning.Visibility = status.UsesSystemDrive && PortableOnlyCheck.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        FooterText.Text = status.IsInstalled ? "Existing portable Hermes detected and ready to manage." : "Choose a location, then install from a signed component manifest.";
+        FooterText.Text = LocalizationService.Text(status.IsInstalled ? "InstalledFooter" : "NotInstalledFooter");
     }
 
     private void SaveConfig()
@@ -70,6 +120,20 @@ public partial class MainWindow : Window
         _config.ManifestUrl = ManifestUrlBox.Text.Trim();
         _configService.Save(_config);
         _configService.WriteBundlePathConfig(_config);
+    }
+
+    private async void Language_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!_languageReady || LanguageBox.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
+        try
+        {
+            _config.Language = item.Tag as string ?? "auto";
+            LocalizationService.Apply(_config.Language);
+            _configService.Save(_config);
+            SetManagerVersion();
+            await RefreshAsync();
+        }
+        catch (Exception ex) { ShowError(ex); }
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e) { try { SaveConfig(); await RefreshAsync(); } catch (Exception ex) { ShowError(ex); } }

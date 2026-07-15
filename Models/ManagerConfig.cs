@@ -11,4 +11,6 @@ public sealed class ManagerConfig
     public bool KeepDownloadedPackages { get; set; }
     public bool RequirePortablePaths { get; set; } = true;
     public bool CheckUpdatesOnLaunch { get; set; } = true;
+    public string Language { get; set; } = "auto";
+    public bool FirstRunCompleted { get; set; }
 }

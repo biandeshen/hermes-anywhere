@@ -13,6 +13,7 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 - Same-drive paths are saved relative to the launcher, so USB drive-letter changes do not break them.
 - Install, data, and download-cache locations are independently configurable.
 - System-drive use is visible and can be rejected by policy.
+- The first-run guide and manager UI support Chinese and English.
 
 ## Current capabilities
 
@@ -32,6 +33,8 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
   write access, required launch files, relative-root integration, and stale venv paths.
 - Offer a 60 KiB native bootstrap that requires no .NET runtime, writes beside
   itself, and accepts only one hard-pinned manager SHA-256.
+- Guide first-time users to manage an existing bundle or create a new portable
+  layout, while storing the choice and language beside the executable.
 
 The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
 archives whose contents are relative to their declared `targetPath`. A production

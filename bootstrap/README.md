@@ -6,8 +6,10 @@ manager version over HTTPS, verifies the hard-coded SHA-256, atomically installs
 it beside itself, and launches it.
 
 The bootstrap never writes to AppData or the registry. A new bootstrap build is
-required when the pinned manager version or hash changes. This deliberately
-avoids trusting an unsigned "latest" response.
+required when the pinned manager version or hash changes. Release automation
+injects the tagged manager URL and its computed SHA-256, then verifies the pin
+before publishing. This deliberately avoids trusting an unsigned "latest"
+response.
 
 Release automation can test the trust pin without opening the GUI:
 

@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Resources/Strings.en-US.xaml" />
+      </ResourceDictionary.MergedDictionaries>
     <SolidColorBrush x:Key="PageBrush" Color="#0B1020" />
     <SolidColorBrush x:Key="CardBrush" Color="#121A2C" />
     <SolidColorBrush x:Key="CardBorderBrush" Color="#26324A" />
@@ -43,6 +47,6 @@
       <Setter Property="Padding" Value="10,8" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    </ResourceDictionary>
   </Application.Resources>
 </Application>
-
