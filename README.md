@@ -28,6 +28,8 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 - Verify declared sizes and SHA-256 hashes before changing the installation.
 - Extract into isolated staging directories and transactionally apply files with rollback.
 - Generate `hermes-anywhere.paths.cmd` using bundle-relative paths for removable drives.
+- Run a privacy-safe portability diagnostic covering drive placement, free space,
+  write access, required launch files, relative-root integration, and stale venv paths.
 
 The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
 archives whose contents are relative to their declared `targetPath`. A production

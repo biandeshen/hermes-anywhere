@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private readonly ManifestService _manifestService;
     private readonly PackageInstallerService _packageInstallerService;
     private readonly OfficialBootstrapService _officialBootstrapService;
+    private readonly DiagnosticsService _diagnosticsService = new();
     private ManagerConfig _config = new();
 
     public MainWindow()
@@ -132,6 +133,25 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) { ShowError(ex); }
         finally { OfficialInstallButton.IsEnabled = true; }
+    }
+
+    private async void Diagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            SaveConfig();
+            StatusPill.Text = "Diagnosing...";
+            var report = await _diagnosticsService.RunAsync(_config);
+            var reportPath = Path.Combine(_config.CacheRoot, "diagnostics", $"portability-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(reportPath)!);
+            await File.WriteAllTextAsync(reportPath, report.ToString());
+            Clipboard.SetText(report.ToString());
+            StatusPill.Text = report.IsHealthy ? "Ready" : "Needs attention";
+            MessageBox.Show($"{report}\n\nThe report was copied to the clipboard and saved to:\n{reportPath}",
+                "Portability diagnostics", MessageBoxButton.OK,
+                report.IsHealthy ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        catch (Exception ex) { ShowError(ex); }
     }
 
     private void BrowseInstall_Click(object sender, RoutedEventArgs e) => BrowseInto(InstallRootBox);

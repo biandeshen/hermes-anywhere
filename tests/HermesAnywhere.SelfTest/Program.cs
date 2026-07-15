@@ -62,6 +62,33 @@ try
     catch (InvalidDataException) { tamperedRejected = true; }
     Assert(tamperedRejected, "tampered manifest payload is rejected");
 
+    var diagnosticData = Path.Combine(install, "workspace");
+    var diagnosticCache = Path.Combine(install, "downloads");
+    Directory.CreateDirectory(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "Scripts"));
+    File.WriteAllText(Path.Combine(install, "hermes.bat"), "@echo off\r\nset ROOT=%~dp0\r\ncall hermes-anywhere.paths.cmd");
+    File.WriteAllText(Path.Combine(install, "Repair-Portable-Venv.ps1"), "# fixture");
+    File.WriteAllText(Path.Combine(install, "hermes-anywhere.paths.cmd"), "set HERMES_ANYWHERE_DATA_ROOT=%ROOT%\\workspace");
+    File.WriteAllText(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "Scripts", "python.exe"), "fixture");
+    File.WriteAllText(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "pyvenv.cfg"), $"home = {install}\\runtime\\python");
+    var diagnosticReport = await new DiagnosticsService().RunAsync(new ManagerConfig
+    {
+        InstallRoot = install,
+        DataRoot = diagnosticData,
+        CacheRoot = diagnosticCache,
+        RequirePortablePaths = false
+    });
+    Assert(diagnosticReport.IsHealthy, "healthy portable layout passes diagnostics");
+
+    File.WriteAllText(Path.Combine(install, "hermes.bat"), "@echo off");
+    diagnosticReport = await new DiagnosticsService().RunAsync(new ManagerConfig
+    {
+        InstallRoot = install,
+        DataRoot = diagnosticData,
+        CacheRoot = diagnosticCache,
+        RequirePortablePaths = false
+    });
+    Assert(!diagnosticReport.IsHealthy, "launcher without relative-root integration fails diagnostics");
+
     if (args.Length == 2 && args[0] == "--verify-official")
     {
         await OfficialBootstrapService.VerifyPinnedInstallerAsync(args[1]);

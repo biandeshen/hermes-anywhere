@@ -74,6 +74,7 @@
           <Button Content="Repair portable environment" Click="Repair_Click" Margin="0,0,0,10" />
           <Button Content="Transactional Agent update" Click="Update_Click" Margin="0,0,0,10" />
           <Button Content="Open installation folder" Style="{StaticResource SecondaryButton}" Click="OpenInstall_Click" Margin="0,0,0,10" />
+          <Button Content="Run portability diagnostics" Style="{StaticResource SecondaryButton}" Click="Diagnostics_Click" Margin="0,0,0,10" />
           <TextBlock Text="COMPONENT MANIFEST URL" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,4,0,5" />
           <TextBox x:Name="ManifestUrlBox" Margin="0,0,0,10" ToolTip="HTTPS JSON manifest containing verified component packages" />
           <Button x:Name="OfficialInstallButton" Content="Install from official Nous source" Click="OfficialInstall_Click" Margin="0" />
