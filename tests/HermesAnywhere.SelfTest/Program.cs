@@ -110,6 +110,7 @@ try
     Assert(FirstRunSetupService.IsExistingBundle(setupRoot), "first run recognizes an existing portable bundle");
     Assert(!FirstRunSetupService.IsExistingBundle(Path.Combine(root, "missing")), "first run rejects an incomplete bundle");
     var firstRunConfig = new ManagerConfig();
+    Assert(string.IsNullOrEmpty(firstRunConfig.ManifestUrl), "new installs do not claim a placeholder component channel");
     FirstRunSetupService.Configure(firstRunConfig, setupRoot);
     Assert(firstRunConfig.FirstRunCompleted, "first run completion is recorded");
     Assert(firstRunConfig.DataRoot == Path.Combine(setupRoot, "workspace"), "first run keeps data inside the portable bundle");

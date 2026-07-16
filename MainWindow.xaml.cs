@@ -164,6 +164,8 @@ public partial class MainWindow : Window
         try
         {
             SaveConfig();
+            if (string.IsNullOrWhiteSpace(_config.ManifestUrl))
+                throw new InvalidDataException("No production component channel is configured yet. Enter a trusted HTTPS manifest URL in Advanced settings.");
             if (!Uri.TryCreate(_config.ManifestUrl, UriKind.Absolute, out var manifestUri) ||
                 (manifestUri.Scheme != Uri.UriSchemeHttps && !manifestUri.IsLoopback))
                 throw new InvalidDataException("Manifest URL must use HTTPS (localhost is allowed for testing).");

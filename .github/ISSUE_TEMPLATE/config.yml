@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/biandeshen/hermes-anywhere/security/advisories/new
+    about: Report vulnerabilities privately. Never publish secrets or personal data.
+  - name: Upstream Hermes Agent
+    url: https://github.com/NousResearch/Hermes-Agent/issues
+    about: Report issues reproducible in the unmodified upstream project there.

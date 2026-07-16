@@ -4,12 +4,18 @@
 
 Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 
+> **Status: private preview / 私有预览。** Managing an existing portable bundle
+> works today. Anonymous bootstrap downloads and the production component channel
+> are not enabled yet. This repository remains private until distribution,
+> licensing and clean-machine acceptance are complete.
+
 > **Unofficial compatibility project.** Hermes Anywhere is independently
 > developed and is not affiliated with, endorsed by, or sponsored by Nous
 > Research. Hermes Agent and Hermes Desktop remain the work of their respective
 > authors. This manager-only repository does not redistribute Hermes binaries.
 
-- In an empty directory, it becomes an online component installer.
+- In an empty directory, it provides a verified component-installation flow;
+  this requires a trusted manifest URL and is not publicly configured yet.
 - Beside an existing portable bundle, it detects and manages that installation.
 - Configuration stays beside the manager instead of `%APPDATA%` or `%LOCALAPPDATA%`.
 - Same-drive paths are saved relative to the launcher, so USB drive-letter changes do not break them.
@@ -41,6 +47,16 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
   layout, while storing the choice and language beside the executable.
 - Present localized, structured portability diagnostics with actionable advice,
   and detect Electron launch-pipe configurations that can cause EPIPE failures.
+
+## What works now
+
+1. Put `HermesAnywhere.exe` beside an existing portable bundle.
+2. Open it and select that bundle on first run.
+3. Run diagnostics, repair the portable integration, or launch Hermes.
+
+Creating a new installation from an empty directory remains a private-channel
+feature. It needs a trusted HTTPS manifest configured under Advanced settings.
+The public bootstrap cannot download anonymously from this private repository.
 
 The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
 archives whose contents are relative to their declared `targetPath`. A production
@@ -97,6 +113,8 @@ both SHA-256 hashes, and attaches all files to a GitHub Release. See
 See `THIRD_PARTY_NOTICES.md` before redistributing any compatible third-party
 software. The Hermes Anywhere manager itself is available under the MIT License.
 Exact upstream pins and verification evidence are documented in `UPSTREAM.md`.
+Binary release archives include the license and third-party notices required for
+redistribution. GitHub also generates source archives for every tagged release.
 
 ## Project documentation
 
