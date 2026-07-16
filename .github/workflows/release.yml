@@ -56,7 +56,7 @@ jobs:
           Copy-Item $dotnetNotices -Destination (Join-Path $directory 'DOTNET_THIRD_PARTY_NOTICES.txt')
           Compress-Archive -Path "$directory/*" -DestinationPath "release/$name.zip"
           (Get-FileHash "release/$name.zip" -Algorithm SHA256).Hash | Set-Content "release/$name.zip.sha256"
-      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+      - uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
         with:
           generate_release_notes: true
           files: |
