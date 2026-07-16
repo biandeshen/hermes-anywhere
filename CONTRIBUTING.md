@@ -1,5 +1,9 @@
 # Contributing
 
+By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Use the repository Issue and pull-request templates so portability, privacy and
+verification evidence are not omitted.
+
 ## Requirements
 
 - Keep the manager independent from upstream Hermes source and branding.
@@ -24,4 +28,3 @@ dotnet run --project tests/HermesAnywhere.SelfTest/HermesAnywhere.SelfTest.cspro
 
 The cold-start test intentionally stops Hermes and its bundle-owned Python backend;
 run it only on a test installation with the user's permission.
-

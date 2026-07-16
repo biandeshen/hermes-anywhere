@@ -49,7 +49,13 @@ host requires a separate deliberate decision.
 
 ## Reporting a vulnerability
 
+Use [GitHub private vulnerability reporting](https://github.com/biandeshen/hermes-anywhere/security/advisories/new).
+If that form is unavailable, do not open a public issue containing sensitive
+details; contact the repository owner through their GitHub profile and request a
+private reporting channel first.
+
+Include the affected version, impact, reproduction steps and sanitized evidence.
 Do not include API keys, conversation data, private manifests or personal bundle
-logs in a public issue. Contact the repository owner privately with the affected
-version, reproduction steps and sanitized evidence. Rotate any secret that may
-have been exposed before sharing diagnostics.
+logs. Rotate any secret that may have been exposed before sharing diagnostics.
+
+Supported security updates currently target the newest released version only.

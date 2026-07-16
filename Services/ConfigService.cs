@@ -18,6 +18,8 @@ public sealed class ConfigService
         if (File.Exists(_configPath))
         {
             var stored = JsonSerializer.Deserialize<ManagerConfig>(File.ReadAllText(_configPath), JsonOptions) ?? new();
+            if (stored.ManifestUrl.Contains("example.invalid", StringComparison.OrdinalIgnoreCase))
+                stored.ManifestUrl = "";
             stored.InstallRoot = ResolvePortablePath(stored.InstallRoot);
             stored.DataRoot = ResolvePortablePath(stored.DataRoot);
             stored.CacheRoot = ResolvePortablePath(stored.CacheRoot);

@@ -8,6 +8,12 @@
     <AssemblyName>HermesAnywhere</AssemblyName>
     <RootNamespace>HermesAnywhere</RootNamespace>
     <Version>0.6.1</Version>
+    <Authors>fanjiangpan</Authors>
+    <Description>Unofficial portable-first Windows manager for Hermes Agent.</Description>
+    <RepositoryUrl>https://github.com/biandeshen/hermes-anywhere</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>Copyright (c) 2026 fanjiangpan</Copyright>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(PortablePublish)' == 'true'">

@@ -43,10 +43,26 @@ jobs:
         run: |
           (Get-FileHash release/HermesAnywhere.exe -Algorithm SHA256).Hash | Set-Content release/HermesAnywhere.exe.sha256
           (Get-FileHash release/HermesAnywhereBootstrap.exe -Algorithm SHA256).Hash | Set-Content release/HermesAnywhereBootstrap.exe.sha256
+      - name: Create compliant release archive
+        shell: pwsh
+        run: |
+          $name = "HermesAnywhere-${{ github.ref_name }}-win-x64"
+          $directory = Join-Path release $name
+          New-Item -ItemType Directory -Path $directory | Out-Null
+          Copy-Item release/HermesAnywhere.exe, release/HermesAnywhereBootstrap.exe -Destination $directory
+          Copy-Item LICENSE, THIRD_PARTY_NOTICES.md, README.md, QUICKSTART.zh-CN.md, SECURITY.md -Destination $directory
+          $dotnetNotices = Join-Path $env:ProgramFiles 'dotnet/ThirdPartyNotices.txt'
+          if (-not (Test-Path -LiteralPath $dotnetNotices)) { throw 'The .NET third-party notices file is missing from the release runner.' }
+          Copy-Item $dotnetNotices -Destination (Join-Path $directory 'DOTNET_THIRD_PARTY_NOTICES.txt')
+          Compress-Archive -Path "$directory/*" -DestinationPath "release/$name.zip"
+          (Get-FileHash "release/$name.zip" -Algorithm SHA256).Hash | Set-Content "release/$name.zip.sha256"
       - uses: softprops/action-gh-release@v2
         with:
+          generate_release_notes: true
           files: |
             release/HermesAnywhere.exe
             release/HermesAnywhere.exe.sha256
             release/HermesAnywhereBootstrap.exe
             release/HermesAnywhereBootstrap.exe.sha256
+            release/HermesAnywhere-*.zip
+            release/HermesAnywhere-*.zip.sha256

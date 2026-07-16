@@ -5,6 +5,9 @@
 - Put the validated portable launcher and Web UI materializer under version control.
 - Define them as a required signed compatibility component.
 - Add release-time invariants that prevent the Electron EPIPE and virtual-ASAR regressions.
+- Clarify private-preview limitations and remove the misleading placeholder channel.
+- Package licenses, notices and user documentation with Windows binary releases.
+- Add contribution templates, conduct rules, dependency updates and repository metadata.
 
 ## 0.6.1
 
