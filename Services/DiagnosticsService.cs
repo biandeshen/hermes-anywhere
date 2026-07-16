@@ -15,6 +15,8 @@ public sealed partial class DiagnosticsService
         CheckFile(report, "PortableLauncher", Path.Combine(installRoot, "hermes.bat"));
         CheckFile(report, "RepairTool", Path.Combine(installRoot, "Repair-Portable-Venv.ps1"));
         CheckFile(report, "PathConfig", Path.Combine(installRoot, "hermes-anywhere.paths.cmd"));
+        CheckFile(report, "WebDistExtractor", Path.Combine(installRoot, "Extract-Hermes-WebDist.ps1"));
+        CheckFile(report, "WebDistIndex", Path.Combine(installRoot, "Hermes", "resources", "web-dist", "index.html"));
 
         var launcher = Path.Combine(installRoot, "hermes.bat");
         if (File.Exists(launcher))
@@ -25,7 +27,8 @@ public sealed partial class DiagnosticsService
                 "", "");
             Add(report, "ElectronLaunchSafety",
                 !content.Contains("ELECTRON_ENABLE_LOGGING=1", StringComparison.OrdinalIgnoreCase) &&
-                content.Contains("Start-Process", StringComparison.OrdinalIgnoreCase), "", "");
+                content.Contains("Start-Process", StringComparison.OrdinalIgnoreCase) &&
+                content.Contains("HERMES_DESKTOP_WEB_DIST", StringComparison.OrdinalIgnoreCase), "", "");
         }
 
         var python = Path.Combine(config.DataRoot, "hermes-home", "hermes-agent", "venv", "Scripts", "python.exe");

@@ -5,6 +5,13 @@ using System.Text.Json;
 using HermesAnywhere.Models;
 using HermesAnywhere.Services;
 
+if (args.Length == 2 && args[0] == "--launch-smoke")
+{
+    new InstallationService().Launch(args[1]);
+    Console.WriteLine("Hermes launch request sent through InstallationService.");
+    return;
+}
+
 var root = Path.Combine(Path.GetTempPath(), "HermesAnywhereSelfTest", Guid.NewGuid().ToString("N"));
 var install = Path.Combine(root, "install");
 var cache = Path.Combine(root, "cache");
@@ -65,9 +72,12 @@ try
     var diagnosticData = Path.Combine(install, "workspace");
     var diagnosticCache = Path.Combine(install, "downloads");
     Directory.CreateDirectory(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "Scripts"));
-    File.WriteAllText(Path.Combine(install, "hermes.bat"), "@echo off\r\nset ROOT=%~dp0\r\ncall hermes-anywhere.paths.cmd\r\npowershell -Command Start-Process");
+    File.WriteAllText(Path.Combine(install, "hermes.bat"), "@echo off\r\nset ROOT=%~dp0\r\ncall hermes-anywhere.paths.cmd\r\nset HERMES_DESKTOP_WEB_DIST=web-dist\r\npowershell -Command Start-Process");
     File.WriteAllText(Path.Combine(install, "Repair-Portable-Venv.ps1"), "# fixture");
+    File.WriteAllText(Path.Combine(install, "Extract-Hermes-WebDist.ps1"), "# fixture");
     File.WriteAllText(Path.Combine(install, "hermes-anywhere.paths.cmd"), "set HERMES_ANYWHERE_DATA_ROOT=%ROOT%\\workspace");
+    Directory.CreateDirectory(Path.Combine(install, "Hermes", "resources", "web-dist"));
+    File.WriteAllText(Path.Combine(install, "Hermes", "resources", "web-dist", "index.html"), "fixture");
     File.WriteAllText(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "Scripts", "python.exe"), "fixture");
     File.WriteAllText(Path.Combine(diagnosticData, "hermes-home", "hermes-agent", "venv", "pyvenv.cfg"), $"home = {install}\\runtime\\python");
     var diagnosticReport = await new DiagnosticsService().RunAsync(new ManagerConfig

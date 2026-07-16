@@ -47,6 +47,8 @@ public static class DiagnosticPresentationService
         ("PortableLauncher", true) => "便携启动脚本", ("PortableLauncher", false) => "Portable launcher",
         ("RepairTool", true) => "Python 路径修复工具", ("RepairTool", false) => "Python path repair tool",
         ("PathConfig", true) => "便携路径配置", ("PathConfig", false) => "Portable path configuration",
+        ("WebDistExtractor", true) => "Web 界面便携修复工具", ("WebDistExtractor", false) => "Portable web UI repair tool",
+        ("WebDistIndex", true) => "Web 界面真实目录", ("WebDistIndex", false) => "Materialized web UI directory",
         ("RelativeLauncher", true) => "相对路径启动集成", ("RelativeLauncher", false) => "Relative-path launcher integration",
         ("ElectronLaunchSafety", true) => "Hermes 启动管道安全", ("ElectronLaunchSafety", false) => "Hermes launch pipe safety",
         ("AgentPython", true) => "Agent 便携 Python", ("AgentPython", false) => "Bundled Agent Python",
@@ -78,7 +80,7 @@ public static class DiagnosticPresentationService
             return check.Level == DiagnosticLevel.Pass
                 ? (zh ? "未发现指向旧盘符的绝对路径。" : "No stale absolute bundle path was found.")
                 : (zh ? $"发现旧盘符：{check.Detail.Replace("|", "、")}" : $"Old drive roots found: {check.Detail.Replace("|", ", ")}");
-        if (check.Name is "PortableLauncher" or "RepairTool" or "PathConfig" or "AgentPython")
+        if (check.Name is "PortableLauncher" or "RepairTool" or "PathConfig" or "AgentPython" or "WebDistExtractor" or "WebDistIndex")
             return check.Level == DiagnosticLevel.Pass ? check.Detail : (zh ? $"缺少：{check.Detail}" : $"Missing: {check.Detail}");
         return check.Detail;
     }
@@ -90,7 +92,7 @@ public static class DiagnosticPresentationService
             return zh ? "建议把该路径改到 U 盘或非系统盘。" : "Move this location to a USB drive or non-system disk.";
         if (check.Name == "VenvPaths")
             return zh ? "点击“修复便携环境”后再重新诊断。" : "Run Repair portable environment, then diagnose again.";
-        if (check.Name is "RepairTool" or "PathConfig" or "RelativeLauncher" or "ElectronLaunchSafety")
+        if (check.Name is "RepairTool" or "PathConfig" or "RelativeLauncher" or "ElectronLaunchSafety" or "WebDistExtractor" or "WebDistIndex")
             return zh ? "请先运行“修复便携环境”。" : "Run Repair portable environment first.";
         return zh ? "请检查路径和文件权限，然后重新诊断。" : "Check the path and permissions, then diagnose again.";
     }
