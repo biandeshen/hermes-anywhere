@@ -41,6 +41,15 @@ manager URL and SHA-256. It downloads to a `.download` file beside itself,
 verifies the complete file, then performs a write-through atomic replacement.
 An existing manager with a different hash is never launched or overwritten.
 
-The v0.4.0 bootstrap pins the private v0.3.0 manager Release. Anonymous downloads
-will remain unavailable until the repository or a dedicated asset host is made
-public. Changing repository visibility requires a separate deliberate decision.
+Every tagged release builds a new bootstrap that pins the manager asset from the
+same tag and its workflow-computed SHA-256. The workflow verifies this pin before
+uploading either executable. Anonymous downloads remain unavailable while the
+repository is private. Changing repository visibility or approving a public asset
+host requires a separate deliberate decision.
+
+## Reporting a vulnerability
+
+Do not include API keys, conversation data, private manifests or personal bundle
+logs in a public issue. Contact the repository owner privately with the affected
+version, reproduction steps and sanitized evidence. Rotate any secret that may
+have been exposed before sharing diagnostics.

@@ -1,6 +1,6 @@
 # Hermes Anywhere
 
-[中文快速使用指南](QUICKSTART.zh-CN.md)
+[中文快速使用指南](QUICKSTART.zh-CN.md) · [中文故障排查](TROUBLESHOOTING.zh-CN.md)
 
 Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 
@@ -46,8 +46,7 @@ The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
 archives whose contents are relative to their declared `targetPath`. A production
 publisher must generate the exact SHA-256 and byte size for every component.
 
-The next security milestone is cryptographic manifest signing. Package hashes
-protect component integrity, while ECDSA P-256 signatures protect the manifest.
+Package hashes protect component integrity, while ECDSA P-256 signatures protect the manifest.
 The publisher public key is embedded in the single executable so it cannot be
 silently replaced alongside a malicious manifest. An explicit external trusted
 key file remains available for private or test release channels.
@@ -98,3 +97,14 @@ both SHA-256 hashes, and attaches all files to a GitHub Release. See
 See `THIRD_PARTY_NOTICES.md` before redistributing any compatible third-party
 software. The Hermes Anywhere manager itself is available under the MIT License.
 Exact upstream pins and verification evidence are documented in `UPSTREAM.md`.
+
+## Project documentation
+
+- [Architecture](ARCHITECTURE.md): component boundaries, portable storage and trust flow.
+- [Changelog](CHANGELOG.md): user-visible changes by release.
+- [Contributing](CONTRIBUTING.md): development and review requirements.
+- [Release procedure](RELEASE.md): repeatable release and rollback procedure.
+- [Security](SECURITY.md): threat model and disclosure guidance.
+- [Support](SUPPORT.md): support scope and information to collect.
+- [Upstream provenance](UPSTREAM.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+- [多角色产品验收](UX-ACCEPTANCE.zh-CN.md): multi-role product acceptance criteria.
