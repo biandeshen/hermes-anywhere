@@ -4,10 +4,9 @@
 
 Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 
-> **Status: private preview / 私有预览。** Managing an existing portable bundle
-> works today. Anonymous bootstrap downloads and the production component channel
-> are not enabled yet. This repository remains private until distribution,
-> licensing and clean-machine acceptance are complete.
+> **Status: public preview / 公开预览。** Managing an existing portable bundle
+> and downloading the manager/bootstrap work today. The production Hermes
+> component channel is not enabled until clean-machine acceptance is complete.
 
 > **Unofficial compatibility project.** Hermes Anywhere is independently
 > developed and is not affiliated with, endorsed by, or sponsored by Nous
@@ -56,7 +55,8 @@ Hermes Anywhere is a portable-first Windows manager for Hermes Agent.
 
 Creating a new installation from an empty directory remains a private-channel
 feature. It needs a trusted HTTPS manifest configured under Advanced settings.
-The public bootstrap cannot download anonymously from this private repository.
+The bootstrap can download the pinned manager release anonymously. It does not
+yet provide the separate production Hermes component channel.
 
 The manifest format is illustrated in `manifest.example.json`. Packages are ZIP
 archives whose contents are relative to their declared `targetPath`. A production
