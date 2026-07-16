@@ -8,6 +8,7 @@
 - Clarify private-preview limitations and remove the misleading placeholder channel.
 - Package licenses, notices and user documentation with Windows binary releases.
 - Add contribution templates, conduct rules, dependency updates and repository metadata.
+- Pin release and verification workflow actions to reviewed commit SHAs.
 
 ## 0.6.1
 

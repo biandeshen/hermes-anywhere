@@ -12,8 +12,8 @@ jobs:
   windows-manager:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: "8.0.x"
       - name: Verify
@@ -56,7 +56,7 @@ jobs:
           Copy-Item $dotnetNotices -Destination (Join-Path $directory 'DOTNET_THIRD_PARTY_NOTICES.txt')
           Compress-Archive -Path "$directory/*" -DestinationPath "release/$name.zip"
           (Get-FileHash "release/$name.zip" -Algorithm SHA256).Hash | Set-Content "release/$name.zip.sha256"
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           generate_release_notes: true
           files: |
