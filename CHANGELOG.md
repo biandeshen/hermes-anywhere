@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Put the validated portable launcher and Web UI materializer under version control.
+- Define them as a required signed compatibility component.
+- Add release-time invariants that prevent the Electron EPIPE and virtual-ASAR regressions.
+
 ## 0.6.1
 
 - Detect missing materialized Hermes Web UI files and unsafe launch integration.
@@ -32,4 +38,3 @@
 ## 0.1.0
 
 - Establish independent project licensing and signed component trust chain.
-

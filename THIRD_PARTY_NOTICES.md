@@ -4,6 +4,10 @@ Hermes Anywhere is an independent portable manager. This repository and its
 manager-only release do not contain Hermes Agent, Hermes Desktop, their icons,
 or their binary distributions.
 
+The scripts under `bundle-tools` are original Hermes Anywhere compatibility
+code. They operate on a separately obtained Hermes installation but do not copy
+or incorporate upstream source or binaries.
+
 ## Hermes Agent and Hermes Desktop
 
 Hermes Agent and its Desktop application are developed by Nous Research:

@@ -104,6 +104,7 @@ Exact upstream pins and verification evidence are documented in `UPSTREAM.md`.
 - [Changelog](CHANGELOG.md): user-visible changes by release.
 - [Contributing](CONTRIBUTING.md): development and review requirements.
 - [Release procedure](RELEASE.md): repeatable release and rollback procedure.
+- [Portable compatibility component](bundle-tools/README.md): signed, relocatable bundle integration scripts.
 - [Security](SECURITY.md): threat model and disclosure guidance.
 - [Support](SUPPORT.md): support scope and information to collect.
 - [Upstream provenance](UPSTREAM.md) and [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -18,6 +18,8 @@ claim ownership of Hermes Agent or Hermes Desktop.
   and one SHA-256 compiled into the executable.
 - **Publisher**: creates signed component manifests; its private key is never a
   runtime or release asset.
+- **Portable compatibility component**: manager-owned launcher and ASAR Web UI
+  materializer installed at the bundle root through the signed manifest.
 
 ## Portable boundary
 
@@ -27,8 +29,8 @@ relative to the manager or bundle root. Cross-drive paths remain absolute and ar
 reported as intentionally less portable.
 
 The manager release contains no Hermes binaries or personal installation data.
-Bundle repair tools are separate compatibility assets and must be reviewed before
-distribution with an upstream installation.
+Bundle repair tools are separate, manager-owned compatibility assets. They are
+versioned here and must be hash-checked through a signed component manifest.
 
 ## Startup health
 
@@ -36,4 +38,3 @@ File presence and process existence are insufficient evidence of a healthy start
 The acceptance test closes Electron and the bundle-owned Python backend, launches
 again, requires `HERMES_DASHBOARD_READY`, rejects `backend exited`, and checks the
 materialized Web UI path used by Python.
-

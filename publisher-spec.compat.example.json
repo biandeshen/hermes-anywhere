@@ -1,0 +1,14 @@
+{
+  "releaseId": "2026.07.2",
+  "channel": "stable",
+  "baseUrl": "https://github.com/OWNER/REPOSITORY/releases/download/components-2026.07.2/",
+  "components": [
+    {
+      "id": "portable-compat",
+      "version": "0.7.0",
+      "sourcePath": "bundle-tools",
+      "targetPath": ".",
+      "required": true
+    }
+  ]
+}
