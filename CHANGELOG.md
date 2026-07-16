@@ -9,6 +9,7 @@
 - Package licenses, notices and user documentation with Windows binary releases.
 - Add contribution templates, conduct rules, dependency updates and repository metadata.
 - Pin release and verification workflow actions to reviewed commit SHAs.
+- Mark the manager repository as a public preview with anonymous pinned downloads.
 
 ## 0.6.1
 

@@ -20,5 +20,6 @@ HermesAnywhereBootstrap.exe --verify-only HermesAnywhere.exe
 Exit code `0` means the pinned manager hash matches; exit code `5` means it does
 not match.
 
-The current download points to a private GitHub Release and therefore works only
-for authorized repository users until a public download location is approved.
+The current download points to the public same-tag GitHub Release and works
+without a GitHub account. It downloads only Hermes Anywhere, not Hermes Agent or
+Hermes Desktop components.

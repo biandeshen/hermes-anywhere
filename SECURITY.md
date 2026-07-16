@@ -43,9 +43,9 @@ An existing manager with a different hash is never launched or overwritten.
 
 Every tagged release builds a new bootstrap that pins the manager asset from the
 same tag and its workflow-computed SHA-256. The workflow verifies this pin before
-uploading either executable. Anonymous downloads remain unavailable while the
-repository is private. Changing repository visibility or approving a public asset
-host requires a separate deliberate decision.
+uploading either executable. The public repository now permits anonymous manager
+downloads; every bootstrap still trusts only its same-tag manager URL and hash.
+Hermes component hosting remains a separate signed release decision.
 
 ## Reporting a vulnerability
 
